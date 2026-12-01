@@ -45,8 +45,7 @@ The installer will:
 
 - download/update Secure Pass in `${XDG_DATA_HOME:-$HOME/.local/share}/secure-pass`;
 - create the Python virtual environment and install dependencies;
-- create a launcher at `$HOME/.local/bin/secure-pass`;
-- add the `secure-pass` alias to your shell profile (`.bashrc`, `.zshrc`, or `.profile`);
+- add the `secure-pass` alias (pointing to the installed `run.sh`) to your shell profile (`.bashrc`, `.zshrc`, or `.profile`);
 - start the app automatically at the end of the installation.
 
 After installation, open a new terminal or reload your shell profile:

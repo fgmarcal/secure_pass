@@ -5,17 +5,20 @@ APP_NAME="Secure Pass"
 APP_COMMAND="secure-pass"
 ARCHIVE_URL="${SECURE_PASS_ARCHIVE_URL:-https://github.com/fgmarcal/secure_pass/archive/refs/heads/main.tar.gz}"
 INSTALL_DIR="${SECURE_PASS_INSTALL_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/secure-pass}"
-BIN_DIR="${SECURE_PASS_BIN_DIR:-$HOME/.local/bin}"
 TMP_DIR=""
 
 mkdir -p "$INSTALL_DIR"
 INSTALL_DIR="$(cd "$INSTALL_DIR" && pwd)"
-mkdir -p "$BIN_DIR"
-BIN_DIR="$(cd "$BIN_DIR" && pwd)"
-LAUNCHER_PATH="$BIN_DIR/$APP_COMMAND"
+RUN_SCRIPT="$INSTALL_DIR/run.sh"
 VENV_DIR="$INSTALL_DIR/venv"
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# BASH_SOURCE is empty when piped through `curl ... | bash`
+SCRIPT_SOURCE="${BASH_SOURCE[0]:-}"
+if [ -n "$SCRIPT_SOURCE" ]; then
+    SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_SOURCE")" && pwd)"
+else
+    SCRIPT_DIR=""
+fi
 
 cleanup() {
     if [ -n "$TMP_DIR" ] && [ -d "$TMP_DIR" ]; then
@@ -27,7 +30,7 @@ trap cleanup EXIT
 echo "$APP_NAME - Linux installer"
 echo "-----------------------------"
 echo "Install directory: $INSTALL_DIR"
-echo "Launcher: $LAUNCHER_PATH"
+echo "Alias target: $RUN_SCRIPT"
 echo ""
 
 if ! command -v python3 &>/dev/null; then
@@ -60,7 +63,7 @@ echo "Using Python $PYTHON_VERSION"
 install_project() {
     local extracted_dir
 
-    if [ -f "$SCRIPT_DIR/app.py" ] && [ -f "$SCRIPT_DIR/requirements.txt" ] && [ "$SCRIPT_DIR" = "$INSTALL_DIR" ]; then
+    if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/app.py" ] && [ -f "$SCRIPT_DIR/requirements.txt" ] && [ "$SCRIPT_DIR" = "$INSTALL_DIR" ]; then
         echo "Running from the installed project directory."
         return
     fi
@@ -84,19 +87,6 @@ install_project() {
 
     mkdir -p "$INSTALL_DIR"
     cp -R "$extracted_dir/." "$INSTALL_DIR"
-}
-
-create_launcher() {
-    mkdir -p "$BIN_DIR"
-
-    cat > "$LAUNCHER_PATH" <<LAUNCHER
-#!/usr/bin/env bash
-set -e
-cd "$INSTALL_DIR"
-exec ./run.sh "\$@"
-LAUNCHER
-
-    chmod +x "$LAUNCHER_PATH"
 }
 
 shell_rc_file() {
@@ -123,7 +113,7 @@ create_alias() {
     rc_file="$(shell_rc_file)"
     marker_start="# >>> secure-pass alias >>>"
     marker_end="# <<< secure-pass alias <<<"
-    alias_line="alias $APP_COMMAND=\"$LAUNCHER_PATH\""
+    alias_line="alias $APP_COMMAND=\"$RUN_SCRIPT\""
 
     touch "$rc_file"
 
@@ -160,8 +150,7 @@ echo "Installing dependencies..."
 "$VENV_DIR/bin/pip" install --upgrade pip --quiet
 "$VENV_DIR/bin/pip" install -r "$INSTALL_DIR/requirements.txt"
 
-chmod +x "$INSTALL_DIR/run.sh"
-create_launcher
+chmod +x "$RUN_SCRIPT"
 create_alias
 
 echo ""
@@ -169,4 +158,4 @@ echo "Installation complete."
 echo "Open a new terminal or run 'source $(shell_rc_file)' to use: $APP_COMMAND"
 echo ""
 echo "Starting $APP_NAME..."
-"$LAUNCHER_PATH"
+"$RUN_SCRIPT"
