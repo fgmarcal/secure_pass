@@ -32,14 +32,23 @@ A desktop password manager built with Python and Tkinter. Passwords are encrypte
 > sudo pacman -S tk
 > ```
 
-## Installation
+## Download, Installation, and Updates
 
 ### Windows
 
-1. Download [SecurePass-windows-portable.zip](https://github.com/fgmarcal/secure_pass/releases/latest/download/SecurePass-windows-portable.zip) for Windows x64.
-2. Extract the entire ZIP to a folder you can write to, then open `SecurePass/SecurePass.exe`.
+Download the latest [SecurePass-windows-portable.zip for Windows x64](https://github.com/fgmarcal/secure_pass/releases/latest/download/SecurePass-windows-portable.zip). The portable package includes Python and its dependencies.
 
-The portable app includes Python and its dependencies. It creates its vault files in `SecurePass/database/` on first launch. If you extract an update to a different folder, close the previous app and copy its entire `database/` folder into the new `SecurePass/` folder before opening the new `SecurePass.exe`.
+#### First installation
+
+Extract the entire ZIP to a folder you can write to, then open `SecurePass/SecurePass.exe`. Secure Pass stores the new vault in `SecurePass/database/`.
+
+#### Update an existing Windows installation
+
+1. Close the previous Secure Pass and extract the latest ZIP into a new folder.
+2. Before opening the new executable, copy the entire `database/` folder from the previous `SecurePass/` folder into the new `SecurePass/` folder. The new folder should contain both `SecurePass.exe` and `database/`, with `data.db` and `salt.key` together inside `database/`.
+3. Open the new `SecurePass.exe` and unlock it with your existing master password.
+
+Secure Pass checks for `database/data.db` in the folder that contains the executable. It upgrades an existing vault in place before asking for the master password. When upgrading from a version without groups, existing credentials appear under **Ungrouped**. If the database is missing from that location, Secure Pass starts with a new vault.
 
 ### Linux
 
@@ -55,8 +64,6 @@ The installer will:
 - create the Python virtual environment and install dependencies;
 - add the `secure-pass` alias (pointing to the installed `run.sh`) to your shell profile (`.bashrc`, `.zshrc`, or `.profile`);
 - start the app automatically at the end of the installation.
-
-To update on Linux, close Secure Pass and run the installer again using the same installation directory. Secure Pass keeps the vault in that directory and upgrades its schema on the first launch after the update. Existing credentials appear under **Ungrouped**.
 
 After installation, open a new terminal or reload your shell profile:
 
@@ -76,6 +83,10 @@ To install into a custom directory, set `SECURE_PASS_INSTALL_DIR` before running
 ```bash
 curl -fsSL https://raw.githubusercontent.com/fgmarcal/secure_pass/main/install_dependencies.sh | env SECURE_PASS_INSTALL_DIR="$HOME/apps/secure-pass" bash
 ```
+
+#### Update an existing Linux installation
+
+Close Secure Pass and rerun the installer command using the same installation directory. If you installed to a custom directory, pass the same `SECURE_PASS_INSTALL_DIR` again. The installer preserves the vault files, and Secure Pass upgrades the schema on the first launch after the update. When upgrading from a version without groups, existing credentials appear under **Ungrouped**.
 
 ### Manual / Development
 
