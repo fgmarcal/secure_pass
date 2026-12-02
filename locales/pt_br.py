@@ -22,8 +22,9 @@ STRINGS = {
     "app_warning_master_required_title": "Aviso",
     "app_warning_master_required_msg": "Senha mestre necessária. O programa será encerrado.",
 
-    # Main tab
-    "tab_main": "Principal",
+    # New credential
+    "btn_new": "+ novo",
+    "new_credential_title": "Nova Credencial",
     "label_website": "Site:",
     "label_email": "E-mail/Usuário:",
     "label_password": "Senha:",
