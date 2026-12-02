@@ -77,7 +77,10 @@ install_project() {
     echo "Downloading/updating $APP_NAME..."
     TMP_DIR="$(mktemp -d)"
     curl -fsSL "$ARCHIVE_URL" -o "$TMP_DIR/secure-pass.tar.gz"
-    tar -xzf "$TMP_DIR/secure-pass.tar.gz" -C "$TMP_DIR"
+    tar -xzf "$TMP_DIR/secure-pass.tar.gz" -C "$TMP_DIR" \
+        --exclude='*/database/data.db' \
+        --exclude='*/database/data.db-*' \
+        --exclude='*/database/salt.key'
     extracted_dir="$(find "$TMP_DIR" -mindepth 1 -maxdepth 1 -type d -print -quit)"
 
     if [ -z "$extracted_dir" ]; then

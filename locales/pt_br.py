@@ -17,6 +17,8 @@ STRINGS = {
 
     # App level
     "app_title": "Secure Pass: Gerenciador de Senhas",
+    "app_error_vault_title": "Cofre indisponível",
+    "app_error_vault_msg": "O Secure Pass não conseguiu abrir ou atualizar o cofre. O aplicativo será fechado.",
     "app_warning_master_required_title": "Aviso",
     "app_warning_master_required_msg": "Senha mestre necessária. O programa será encerrado.",
 
@@ -25,6 +27,8 @@ STRINGS = {
     "label_website": "Site:",
     "label_email": "E-mail/Usuário:",
     "label_password": "Senha:",
+    "label_group": "Grupo:",
+    "error_credential_save": "Não foi possível salvar a credencial.",
     "btn_clear": "Limpar",
     "btn_save": "Salvar",
     "btn_auto_generate": "Gerar Automaticamente!",
@@ -32,15 +36,15 @@ STRINGS = {
     "warning_fill_all_msg": "Preencha todos os campos.",
 
     # Saved tab
-    "tab_saved": "Salvos",
+    "tab_saved": "Senhas salvas",
     "col_website": "Site",
     "col_email": "E-mail",
     "col_password": "Senha",
-    "btn_edit_selected": "Editar Selecionado",
-    "btn_delete_selected": "Excluir Selecionado",
+    "btn_edit_selected": "Editar",
+    "btn_delete_selected": "Excluir",
     "btn_save_changes": "Salvar Alterações",
     "warning_select_item_title": "Atenção",
-    "warning_select_item_msg": "Selecione um item.",
+    "warning_select_item_msg": "Selecione uma credencial.",
     "edit_dialog_title": "Editar Senha",
     "confirm_delete_title": "Excluir",
     "confirm_delete_msg": "Tem certeza que deseja excluir a senha de {website}?",
@@ -61,6 +65,24 @@ STRINGS = {
     "success_copy_msg": "Senha copiada para a área de transferência.",
     "error_copy_title": "Erro",
     "error_copy_msg": "Não foi possível copiar a senha.",
+
+    # Credential groups
+    "group_ungrouped": "Sem grupo",
+    "btn_manage_groups": "Gerenciar grupos",
+    "btn_create_group": "Criar",
+    "btn_rename_group": "Renomear",
+    "btn_move_to_group": "Mover para grupo",
+    "btn_move": "Mover",
+    "group_name_prompt": "Nome do grupo",
+    "group_destination": "Grupo de destino",
+    "warning_select_group_msg": "Selecione um grupo.",
+    "confirm_group_delete": "Excluir “{name}”? As credenciais desse grupo voltarão para Sem grupo.",
+    "error_group_title": "Erro",
+    "error_group_empty": "Informe um nome para o grupo.",
+    "error_group_duplicate": "Já existe um grupo com esse nome.",
+    "error_group_save": "Não foi possível salvar o grupo.",
+    "error_group_delete": "Não foi possível excluir o grupo.",
+    "error_group_move": "Não foi possível mover a credencial.",
 
     # Settings tab
     "tab_settings": "Configurações",

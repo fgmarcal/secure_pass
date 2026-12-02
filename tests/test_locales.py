@@ -8,7 +8,7 @@ def test_init_uses_explicit_language() -> None:
     lang.init("es")
 
     assert lang.current_lang() == "es"
-    assert lang.t("tab_saved") == "Guardados"
+    assert lang.t("tab_saved") == "Contraseñas guardadas"
 
 
 def test_init_uses_saved_language_when_none(monkeypatch) -> None:
@@ -16,7 +16,7 @@ def test_init_uses_saved_language_when_none(monkeypatch) -> None:
 
     lang.init()
     assert lang.current_lang() == "pt_br"
-    assert lang.t("tab_saved") == "Salvos"
+    assert lang.t("tab_saved") == "Senhas salvas"
 
 
 def test_missing_translation_key_has_bracket_fallback() -> None:

@@ -1,3 +1,5 @@
+import logging
+import sqlite3
 import tkinter as tk
 from tkinter import Canvas, PhotoImage, messagebox
 from pathlib import Path
@@ -14,13 +16,22 @@ ASSETS_DIR = Path(__file__).parent / "assets"
 
 
 def main():
-    init_db()
-    lang.init()
-
     window = tk.Tk()
+    window.withdraw()
+    try:
+        init_db()
+    except sqlite3.Error:
+        logging.exception("Could not initialise the vault")
+        lang.init()
+        messagebox.showerror(
+            lang.t("app_error_vault_title"), lang.t("app_error_vault_msg"), parent=window,
+        )
+        window.destroy()
+        return
+
+    lang.init()
     window.title(lang.t("app_title"))
     window.geometry("520x600")
-    window.withdraw()
     apply_theme(window)
 
     if not prompt_master_password(window):

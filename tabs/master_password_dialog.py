@@ -1,9 +1,9 @@
 import tkinter as tk
 from tkinter import messagebox
 import locales as lang
+from database import crypto
 from styles.theme import BG, TEXT, TEXT_MUTED, ACCENT, ACCENT_HOV, ENTRY_BG, BORDER, FONT
 from database.crypto import (
-    SALT_FILE,
     create_master_verifier,
     init_crypto,
     verify_master_password,
@@ -55,7 +55,7 @@ def prompt_master_password(root: tk.Tk) -> bool:
     On first launch (no salt file yet), the entered password becomes the master password.
     """
     stored_verifier = get_master_verifier()
-    is_first_launch = not SALT_FILE.exists() and not stored_verifier
+    is_first_launch = not crypto.SALT_FILE.exists() and not stored_verifier
 
     dialog = tk.Toplevel(root)
     dialog.title(lang.t("master_pwd_dialog_title"))

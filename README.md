@@ -9,6 +9,7 @@ A desktop password manager built with Python and Tkinter. Passwords are encrypte
 - AES encryption via [cryptography](https://cryptography.io) (Fernet + PBKDF2-HMAC-SHA256)
 - Master password required on every launch
 - Auto-generate strong passwords
+- Organize credentials in collapsible groups
 - Copy passwords to clipboard with a double-click
 - Multi-language UI: **English**, **Português (Brasil)**, **Español**
 - Language preference persisted in the local database
@@ -31,14 +32,23 @@ A desktop password manager built with Python and Tkinter. Passwords are encrypte
 > sudo pacman -S tk
 > ```
 
-## Installation
+## Download, Installation, and Updates
 
 ### Windows
 
-1. Download [SecurePass-windows-portable.zip](https://github.com/fgmarcal/secure_pass/releases/latest/download/SecurePass-windows-portable.zip) for Windows x64.
-2. Extract the entire ZIP to a folder you can write to, then open `SecurePass/SecurePass.exe`.
+Download the latest [SecurePass-windows-portable.zip for Windows x64](https://github.com/fgmarcal/secure_pass/releases/latest/download/SecurePass-windows-portable.zip). The portable package includes Python and its dependencies.
 
-The portable app includes Python and its dependencies. It creates its vault files in `SecurePass/database/` on first launch. To update while keeping your vault, copy the entire `database/` folder from your previous installation into the new `SecurePass/` folder before opening it.
+#### First installation
+
+Extract the entire ZIP to a folder you can write to, then open `SecurePass/SecurePass.exe`. Secure Pass stores the new vault in `SecurePass/database/`.
+
+#### Update an existing Windows installation
+
+1. Close the previous Secure Pass and extract the latest ZIP into a new folder.
+2. Before opening the new executable, copy the entire `database/` folder from the previous `SecurePass/` folder into the new `SecurePass/` folder. The new folder should contain both `SecurePass.exe` and `database/`, with `data.db` and `salt.key` together inside `database/`.
+3. Open the new `SecurePass.exe` and unlock it with your existing master password.
+
+Secure Pass checks for `database/data.db` in the folder that contains the executable. It upgrades an existing vault in place before asking for the master password. When upgrading from a version without groups, existing credentials appear under **Ungrouped**. If the database is missing from that location, Secure Pass starts with a new vault.
 
 ### Linux
 
@@ -73,6 +83,10 @@ To install into a custom directory, set `SECURE_PASS_INSTALL_DIR` before running
 ```bash
 curl -fsSL https://raw.githubusercontent.com/fgmarcal/secure_pass/main/install_dependencies.sh | env SECURE_PASS_INSTALL_DIR="$HOME/apps/secure-pass" bash
 ```
+
+#### Update an existing Linux installation
+
+Close Secure Pass and rerun the installer command using the same installation directory. If you installed to a custom directory, pass the same `SECURE_PASS_INSTALL_DIR` again. The installer preserves the vault files, and Secure Pass upgrades the schema on the first launch after the update. When upgrading from a version without groups, existing credentials appear under **Ungrouped**.
 
 ### Manual / Development
 
@@ -121,7 +135,7 @@ When you open the app for the first time, you will be asked to create a master p
 1. Enter a strong master password and keep it safe.
 2. Confirm it in the second field and click `OK`.
 3. Start adding your credentials in the `Main` tab.
-4. Open the `Saved` tab to view entries and copy passwords.
+4. Open **Saved Passwords** to view entries and copy passwords. Use **Manage groups** to create, rename, or delete groups. Use **Move to group** to organize an existing credential, or select a group when adding a new one. Deleting a group moves its credentials to **Ungrouped**.
 
 Important:
 - Your master password is not stored, so it cannot be recovered by the app.
