@@ -17,6 +17,8 @@ STRINGS = {
 
     # App level
     "app_title": "Secure Pass: Gestor de Contraseñas",
+    "app_error_vault_title": "Bóveda no disponible",
+    "app_error_vault_msg": "Secure Pass no pudo abrir ni actualizar la bóveda. La aplicación se cerrará.",
     "app_warning_master_required_title": "Advertencia",
     "app_warning_master_required_msg": "Se requiere contraseña maestra. El programa se cerrará.",
 
@@ -25,6 +27,8 @@ STRINGS = {
     "label_website": "Sitio web:",
     "label_email": "Correo/Usuario:",
     "label_password": "Contraseña:",
+    "label_group": "Grupo:",
+    "error_credential_save": "No se pudo guardar la credencial.",
     "btn_clear": "Limpiar",
     "btn_save": "Guardar",
     "btn_auto_generate": "¡Generar automáticamente!",
@@ -32,15 +36,15 @@ STRINGS = {
     "warning_fill_all_msg": "Por favor, completa todos los campos.",
 
     # Saved tab
-    "tab_saved": "Guardados",
+    "tab_saved": "Contraseñas guardadas",
     "col_website": "Sitio web",
     "col_email": "Correo",
     "col_password": "Contraseña",
-    "btn_edit_selected": "Editar seleccionado",
-    "btn_delete_selected": "Eliminar seleccionado",
+    "btn_edit_selected": "Editar",
+    "btn_delete_selected": "Eliminar",
     "btn_save_changes": "Guardar cambios",
     "warning_select_item_title": "Atención",
-    "warning_select_item_msg": "Selecciona un elemento.",
+    "warning_select_item_msg": "Selecciona una credencial.",
     "edit_dialog_title": "Editar contraseña",
     "confirm_delete_title": "Eliminar",
     "confirm_delete_msg": "¿Estás seguro de que deseas eliminar la contraseña de {website}?",
@@ -61,6 +65,24 @@ STRINGS = {
     "success_copy_msg": "Contraseña copiada al portapapeles.",
     "error_copy_title": "Error",
     "error_copy_msg": "No se pudo copiar la contraseña.",
+
+    # Credential groups
+    "group_ungrouped": "Sin grupo",
+    "btn_manage_groups": "Gestionar grupos",
+    "btn_create_group": "Crear",
+    "btn_rename_group": "Renombrar",
+    "btn_move_to_group": "Mover a un grupo",
+    "btn_move": "Mover",
+    "group_name_prompt": "Nombre del grupo",
+    "group_destination": "Grupo de destino",
+    "warning_select_group_msg": "Selecciona un grupo.",
+    "confirm_group_delete": "¿Eliminar «{name}»? Sus credenciales pasarán a Sin grupo.",
+    "error_group_title": "Error",
+    "error_group_empty": "Indica un nombre para el grupo.",
+    "error_group_duplicate": "Ya existe un grupo con ese nombre.",
+    "error_group_save": "No se pudo guardar el grupo.",
+    "error_group_delete": "No se pudo eliminar el grupo.",
+    "error_group_move": "No se pudo mover la credencial.",
 
     # Settings tab
     "tab_settings": "Configuración",

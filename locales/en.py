@@ -17,6 +17,8 @@ STRINGS = {
 
     # App level
     "app_title": "Secure Pass: Password Manager",
+    "app_error_vault_title": "Vault unavailable",
+    "app_error_vault_msg": "Secure Pass could not open or update the vault. The app will close.",
     "app_warning_master_required_title": "Warning",
     "app_warning_master_required_msg": "Master password required. The program will now exit.",
 
@@ -25,6 +27,8 @@ STRINGS = {
     "label_website": "Website:",
     "label_email": "Email/Username:",
     "label_password": "Password:",
+    "label_group": "Group:",
+    "error_credential_save": "Could not save the credential.",
     "btn_clear": "Clear",
     "btn_save": "Save",
     "btn_auto_generate": "Auto Generate!",
@@ -32,15 +36,15 @@ STRINGS = {
     "warning_fill_all_msg": "Please fill in all fields.",
 
     # Saved tab
-    "tab_saved": "Saved",
+    "tab_saved": "Saved Passwords",
     "col_website": "Website",
     "col_email": "Email",
     "col_password": "Password",
-    "btn_edit_selected": "Edit Selected",
-    "btn_delete_selected": "Delete Selected",
+    "btn_edit_selected": "Edit",
+    "btn_delete_selected": "Delete",
     "btn_save_changes": "Save Changes",
     "warning_select_item_title": "Warning",
-    "warning_select_item_msg": "Please select an item.",
+    "warning_select_item_msg": "Select a credential.",
     "edit_dialog_title": "Edit Password",
     "confirm_delete_title": "Delete",
     "confirm_delete_msg": "Are you sure you want to delete the password for {website}?",
@@ -61,6 +65,24 @@ STRINGS = {
     "success_copy_msg": "Password copied to clipboard.",
     "error_copy_title": "Error",
     "error_copy_msg": "Could not copy the password.",
+
+    # Credential groups
+    "group_ungrouped": "Ungrouped",
+    "btn_manage_groups": "Manage groups",
+    "btn_create_group": "Create",
+    "btn_rename_group": "Rename",
+    "btn_move_to_group": "Move to group",
+    "btn_move": "Move",
+    "group_name_prompt": "Group name",
+    "group_destination": "Destination group",
+    "warning_select_group_msg": "Select a group.",
+    "confirm_group_delete": "Delete “{name}”? Its credentials will move to Ungrouped.",
+    "error_group_title": "Error",
+    "error_group_empty": "Enter a group name.",
+    "error_group_duplicate": "A group with this name already exists.",
+    "error_group_save": "Could not save the group.",
+    "error_group_delete": "Could not delete the group.",
+    "error_group_move": "Could not move the credential.",
 
     # Settings tab
     "tab_settings": "Settings",

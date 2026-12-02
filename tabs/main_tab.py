@@ -1,11 +1,13 @@
 from __future__ import annotations
+import sqlite3
 import tkinter as tk
 from tkinter import ttk, END, messagebox
 import locales as lang
 from styles.theme import BG, TEXT_MUTED, FONT
 from styles.button_style import ButtonStyle
+from tabs.group_dialogs import GroupPicker
 from utils.utils import password_generator, validate_entries
-from database.database import save_to_db
+from database.database import save_in_group
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -19,6 +21,7 @@ class MainTab:
         self.frame = ttk.Frame(tab_control)
         tab_control.add(self.frame, text=lang.t("tab_main"))
         self._build(self.frame)
+        self.saved_tab.on_groups_changed = self.group_picker.reload
         lang.register_callback(self._retranslate)
 
     def _build(self, parent: ttk.Frame) -> None:
@@ -48,8 +51,13 @@ class MainTab:
         self.password_entry = tk.Entry(inner, show="*", **entry_cfg)
         self.password_entry.grid(row=2, column=1, columnspan=2, sticky="w", pady=8, ipady=5)
 
+        self.lbl_group = tk.Label(inner, text=lang.t("label_group"), **label_cfg)
+        self.lbl_group.grid(row=3, column=0, sticky="e", padx=(0, 10), pady=8)
+        self.group_picker = GroupPicker(inner)
+        self.group_picker.grid(row=3, column=1, columnspan=2, sticky="w", pady=8)
+
         btn_frame = ttk.Frame(inner)
-        btn_frame.grid(row=3, column=0, columnspan=3, pady=(18, 0))
+        btn_frame.grid(row=4, column=0, columnspan=3, pady=(18, 0))
 
         self.btn_clear = ButtonStyle(btn_frame, text=lang.t("btn_clear"), command=self._clear_fields)
         self.btn_clear.pack(side="left", padx=6)
@@ -65,6 +73,8 @@ class MainTab:
         self.lbl_website.config(text=lang.t("label_website"))
         self.lbl_email.config(text=lang.t("label_email"))
         self.lbl_password.config(text=lang.t("label_password"))
+        self.lbl_group.config(text=lang.t("label_group"))
+        self.group_picker.reload()
         self.btn_clear.config(text=lang.t("btn_clear"))
         self.btn_save.config(text=lang.t("btn_save"))
         self.btn_generate.config(text=lang.t("btn_auto_generate"))
@@ -78,7 +88,12 @@ class MainTab:
             messagebox.showwarning(lang.t("warning_fill_all_title"), lang.t("warning_fill_all_msg"))
             return
 
-        save_to_db(website, email, password)
+        try:
+            save_in_group((website, email, password), self.group_picker.selected_group())
+        except sqlite3.Error:
+            messagebox.showerror(lang.t("error_group_title"), lang.t("error_credential_save"))
+            self.group_picker.reload()
+            return
         self.saved_tab.update_table()
         self._clear_fields()
 
@@ -90,3 +105,4 @@ class MainTab:
         self.website_entry.delete(0, tk.END)
         self.email_entry.delete(0, tk.END)
         self.password_entry.delete(0, tk.END)
+        self.group_picker.select_group(None)

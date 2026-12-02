@@ -1,17 +1,20 @@
+from collections.abc import Callable
 import tkinter as tk
 from tkinter import ttk, messagebox
 import locales as lang
+from database.database import Credential, delete_from_db, fetch_grouped, update_in_db
 from styles.theme import BG, TEXT_MUTED, FONT
 from styles.button_style import ButtonStyle
+from tabs.group_dialogs import GroupManager, move_credential
 from utils.utils import copy_to_clipboard, validate_entries
-from database.database import fetch_all, delete_from_db, update_in_db
 
 
 class SavedTab:
     def __init__(self, tab_control: ttk.Notebook) -> None:
         self.tab_control = tab_control
-        self._row_id_map: dict[str, int] = {}
-        self._password_map: dict[str, str | None] = {}
+        self._credentials: dict[str, Credential] = {}
+        self._group_ids: dict[str, int | None] = {}
+        self.on_groups_changed: Callable[[], None] | None = None
         self.frame = ttk.Frame(tab_control)
         tab_control.add(self.frame, text=lang.t("tab_saved"))
         self._build(self.frame)
@@ -22,16 +25,16 @@ class SavedTab:
         tree_frame = ttk.Frame(parent)
         tree_frame.pack(fill="both", expand=True, padx=0, pady=(0, 0))
 
-        columns = ("Website", "Email", "Password")
-        self.tree = ttk.Treeview(tree_frame, columns=columns, show="headings", selectmode="browse")
+        self.tree = ttk.Treeview(tree_frame, columns=("Email", "Password"), selectmode="browse")
 
-        self.tree.heading("Website",  text=lang.t("col_website"))
+        self.tree.heading("#0",       text=lang.t("col_website"))
         self.tree.heading("Email",    text=lang.t("col_email"))
         self.tree.heading("Password", text=lang.t("col_password"))
 
-        self.tree.column("Website",  width=160, anchor="w")
-        self.tree.column("Email",    width=200, anchor="w")
-        self.tree.column("Password", width=100, anchor="center")
+        self.tree.column("#0",       width=200, anchor="w")
+        self.tree.column("Email",    width=175, anchor="w")
+        self.tree.column("Password", width=105, anchor="center")
+        self.tree.tag_configure("group", font=(FONT, 10, "bold"))
 
         scrollbar = ttk.Scrollbar(tree_frame, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=scrollbar.set)
@@ -46,48 +49,82 @@ class SavedTab:
         actions = tk.Frame(bottom, bg=BG)
         actions.pack()
 
-        self.btn_edit = ButtonStyle(actions, text=lang.t("btn_edit_selected"), command=self._edit_selected)
-        self.btn_edit.pack(side="left", padx=6)
-
-        self.btn_delete = ButtonStyle(actions, text=lang.t("btn_delete_selected"), command=self._delete_selected)
-        self.btn_delete.pack(side="left", padx=6)
+        self._actions = {}
+        for key, command in (
+            ("btn_edit_selected", self._edit_selected),
+            ("btn_delete_selected", self._delete_selected),
+            ("btn_move_to_group", self._move_selected),
+            ("btn_manage_groups", self._open_group_manager),
+        ):
+            button = ButtonStyle(actions, text=lang.t(key), command=command, padx=10)
+            button.pack(side="left", padx=4)
+            self._actions[key] = button
 
     def _retranslate(self) -> None:
         self.tab_control.tab(self.frame, text=lang.t("tab_saved"))
-        self.tree.heading("Website",  text=lang.t("col_website"))
+        self.tree.heading("#0",       text=lang.t("col_website"))
         self.tree.heading("Email",    text=lang.t("col_email"))
         self.tree.heading("Password", text=lang.t("col_password"))
-        self.btn_edit.config(text=lang.t("btn_edit_selected"))
-        self.btn_delete.config(text=lang.t("btn_delete_selected"))
+        for key, button in self._actions.items():
+            button.config(text=lang.t(key))
+        self.update_table()
 
     def update_table(self) -> None:
         """Updates the table with data from the database."""
-        for row in self.tree.get_children():
-            self.tree.delete(row)
-        self._row_id_map.clear()
-        self._password_map.clear()
+        sections = fetch_grouped()
+        old_groups = self.tree.get_children()
+        open_state = {item_id: self.tree.item(item_id, "open") for item_id in old_groups}
+        if old_groups:
+            self.tree.delete(*old_groups)
+        self._credentials.clear()
+        self._group_ids.clear()
 
-        for row_id, website, email, password in fetch_all():
-            displayed_password = "•••••••" if password is not None else lang.t("pwd_unavailable_marker")
-            item_id = self.tree.insert("", "end", values=(website, email, displayed_password))
-            self._row_id_map[item_id] = row_id
-            self._password_map[item_id] = password
+        for group_id, name, credentials in sections:
+            group_item = f"group:{group_id}"
+            self.tree.insert(
+                "", "end", iid=group_item, tags=("group",),
+                text=lang.t("group_ungrouped") if name is None else name,
+                open=open_state.get(group_item, group_id is None),
+            )
+            self._group_ids[group_item] = group_id
+            for credential in credentials:
+                row_id, website, email, password = credential
+                masked = "•••••••" if password is not None else lang.t("pwd_unavailable_marker")
+                item_id = self.tree.insert(
+                    group_item, "end", iid=f"credential:{row_id}", text=website, values=(email, masked),
+                )
+                self._credentials[item_id] = credential
+
+    def _selected_credential_item(self) -> str | None:
+        selected = self.tree.selection()
+        if selected and selected[0] in self._credentials:
+            return selected[0]
+        messagebox.showwarning(lang.t("warning_select_item_title"), lang.t("warning_select_item_msg"))
+        return None
+
+    def _open_group_manager(self) -> None:
+        GroupManager(self.frame, self._refresh_groups)
+
+    def _refresh_groups(self) -> None:
+        self.update_table()
+        if self.on_groups_changed is not None:
+            self.on_groups_changed()
+
+    def _move_selected(self) -> None:
+        item_id = self._selected_credential_item()
+        if item_id is None:
+            return
+        row_id = self._credentials[item_id][0]
+        current_group = self._group_ids[self.tree.parent(item_id)]
+        if move_credential(self.frame, row_id, current_group):
+            self.update_table()
 
     def _delete_selected(self) -> None:
         """Deletes the selected row."""
-        selected_item = self.tree.selection()
-        if not selected_item:
-            messagebox.showwarning(lang.t("warning_select_item_title"), lang.t("warning_select_item_msg"))
+        item_id = self._selected_credential_item()
+        if item_id is None:
             return
-
-        item_id = selected_item[0]
-        row_id = self._row_id_map.get(item_id)
-        if row_id is None:
-            messagebox.showerror(lang.t("error_delete_title"), lang.t("error_delete_msg"))
-            return
-
-        values = self.tree.item(item_id, "values")
-        website = values[0]
+        row_id, website, _, _ = self._credentials[item_id]
 
         if not messagebox.askyesno(
             lang.t("confirm_delete_title"),
@@ -97,8 +134,6 @@ class SavedTab:
 
         try:
             delete_from_db(row_id)
-            self._row_id_map.pop(item_id, None)
-            self._password_map.pop(item_id, None)
             self.update_table()
         except Exception as e:
             print(f"An error occurred: {e}")
@@ -108,25 +143,18 @@ class SavedTab:
 
     def _edit_selected(self) -> None:
         """Opens a dialog to edit the selected row."""
-        selected_item = self.tree.selection()
-        if not selected_item:
-            messagebox.showwarning(lang.t("warning_select_item_title"), lang.t("warning_select_item_msg"))
+        item_id = self._selected_credential_item()
+        if item_id is None:
             return
-
-        item_id = selected_item[0]
-        row_id = self._row_id_map.get(item_id)
-        password = self._password_map.get(item_id)
-        if row_id is None:
-            messagebox.showerror(lang.t("error_update_title"), lang.t("error_update_msg"))
-            return
+        row_id, website, email, password = self._credentials[item_id]
         if password is None:
             messagebox.showerror(lang.t("error_pwd_unreadable_title"), lang.t("error_pwd_unreadable_msg"))
             return
 
-        website, email, _displayed_password = self.tree.item(item_id, "values")
-        self._open_edit_dialog(row_id, str(website), str(email), password)
+        self._open_edit_dialog(row_id, (website, email, password))
 
-    def _open_edit_dialog(self, row_id: int, website: str, email: str, password: str) -> None:
+    def _open_edit_dialog(self, row_id: int, fields: tuple[str, str, str]) -> None:
+        website, email, password = fields
         dialog = tk.Toplevel(self.frame)
         dialog.title(lang.t("edit_dialog_title"))
         dialog.configure(bg=BG)
@@ -189,20 +217,25 @@ class SavedTab:
         dialog.bind("<Return>", lambda _event: save_changes())
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
 
-    def _on_item_click(self, event) -> None:
-        """Copies the password on double-click of a table row."""
-        selected_item = self.tree.selection()
-        if not selected_item:
-            return
+    def _on_item_click(self, event) -> str | None:
+        item_id = self.tree.identify_row(event.y)
+        if item_id in self._group_ids:
+            element = self.tree.identify_element(event.x, event.y)
+            # The first click on the arrow already toggles the section.
+            if not element.endswith(("indicator", "disclosure")):
+                self.tree.item(item_id, open=not self.tree.item(item_id, "open"))
+            return "break"
+        if item_id not in self._credentials:
+            return None
 
-        item_id = selected_item[0]
-        password = self._password_map.get(item_id)
+        password = self._credentials[item_id][3]
         if password is None:
             messagebox.showerror(lang.t("error_pwd_unreadable_title"), lang.t("error_pwd_unreadable_msg"))
-            return
+            return "break"
 
         try:
             copy_to_clipboard(self.tree, password)
             messagebox.showinfo(lang.t("success_copy_title"), lang.t("success_copy_msg"))
         except Exception:
             messagebox.showerror(lang.t("error_copy_title"), lang.t("error_copy_msg"))
+        return "break"

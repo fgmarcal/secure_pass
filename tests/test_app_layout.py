@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sqlite3
+from unittest.mock import Mock
 
 import app as app_module
+import database.database as db
 
 
 def test_main_builds_expected_layout(monkeypatch) -> None:
@@ -149,3 +152,30 @@ def test_main_builds_expected_layout(monkeypatch) -> None:
     assert saved_tab.tab_control is notebook
     assert FakeMainTab.last_call == (notebook, saved_tab)
     assert FakeSettingsTab.last_arg is notebook
+
+
+def test_main_shows_vault_error_before_requesting_master_password(monkeypatch, isolated_storage) -> None:
+    db.set_setting("language", "pt_br")
+    window = Mock()
+    show_error = Mock()
+    prompt = Mock()
+    monkeypatch.setattr(app_module.tk, "Tk", lambda: window)
+    monkeypatch.setattr(app_module.messagebox, "showerror", show_error)
+    monkeypatch.setattr(app_module, "prompt_master_password", prompt)
+
+    def fail_migration() -> None:
+        raise sqlite3.OperationalError("simulated migration failure")
+
+    monkeypatch.setattr(app_module, "init_db", fail_migration)
+
+    app_module.main()
+
+    assert app_module.lang.current_lang() == "pt_br"
+    show_error.assert_called_once_with(
+        app_module.lang.t("app_error_vault_title"),
+        app_module.lang.t("app_error_vault_msg"),
+        parent=window,
+    )
+    window.withdraw.assert_called_once()
+    window.destroy.assert_called_once()
+    prompt.assert_not_called()
