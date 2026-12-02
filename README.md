@@ -134,7 +134,7 @@ When you open the app for the first time, you will be asked to create a master p
 
 1. Enter a strong master password and keep it safe.
 2. Confirm it in the second field and click `OK`.
-3. Start adding your credentials in the `Main` tab.
+3. Click **+ new** on the right side of the tab bar. Fill in your credential in the dialog and click **Save**.
 4. Open **Saved Passwords** to view entries and copy passwords. Use **Manage groups** to create, rename, or delete groups. Use **Move to group** to organize an existing credential, or select a group when adding a new one. Deleting a group moves its credentials to **Ungrouped**.
 
 Important:
@@ -161,7 +161,7 @@ password-manager/
 │   ├── pt_br.py                  # Brazilian Portuguese strings
 │   └── es.py                     # Spanish strings
 ├── tabs/
-│   ├── main_tab.py               # Add new entry
+│   ├── new_credential_dialog.py  # Add new entry
 │   ├── saved_tab.py              # View / delete saved entries
 │   ├── settings_tab.py           # Language selector
 │   └── master_password_dialog.py # Master password prompt
