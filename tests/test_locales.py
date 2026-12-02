@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 import locales as lang
 from locales import en, es, pt_br
 
@@ -43,3 +45,15 @@ def test_set_language_persists_and_notifies_callbacks(monkeypatch) -> None:
 
 def test_all_locale_files_have_same_translation_keys() -> None:
     assert set(en.STRINGS) == set(pt_br.STRINGS) == set(es.STRINGS)
+
+
+@pytest.mark.parametrize(("language", "label", "title"), [
+    ("en", "+ new", "New Credential"),
+    ("pt_br", "+ novo", "Nova Credencial"),
+    ("es", "+ nuevo", "Nueva Credencial"),
+])
+def test_new_credential_translations(language, label, title) -> None:
+    lang.init(language)
+
+    assert lang.t("btn_new") == label
+    assert lang.t("new_credential_title") == title

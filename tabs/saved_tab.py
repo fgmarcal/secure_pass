@@ -1,4 +1,3 @@
-from collections.abc import Callable
 import tkinter as tk
 from tkinter import ttk, messagebox
 import locales as lang
@@ -14,7 +13,6 @@ class SavedTab:
         self.tab_control = tab_control
         self._credentials: dict[str, Credential] = {}
         self._group_ids: dict[str, int | None] = {}
-        self.on_groups_changed: Callable[[], None] | None = None
         self.frame = ttk.Frame(tab_control)
         tab_control.add(self.frame, text=lang.t("tab_saved"))
         self._build(self.frame)
@@ -103,12 +101,7 @@ class SavedTab:
         return None
 
     def _open_group_manager(self) -> None:
-        GroupManager(self.frame, self._refresh_groups)
-
-    def _refresh_groups(self) -> None:
-        self.update_table()
-        if self.on_groups_changed is not None:
-            self.on_groups_changed()
+        GroupManager(self.frame, self.update_table)
 
     def _move_selected(self) -> None:
         item_id = self._selected_credential_item()

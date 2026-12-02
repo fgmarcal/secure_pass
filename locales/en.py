@@ -22,8 +22,9 @@ STRINGS = {
     "app_warning_master_required_title": "Warning",
     "app_warning_master_required_msg": "Master password required. The program will now exit.",
 
-    # Main tab
-    "tab_main": "Main",
+    # New credential
+    "btn_new": "+ new",
+    "new_credential_title": "New Credential",
     "label_website": "Website:",
     "label_email": "Email/Username:",
     "label_password": "Password:",

@@ -6,7 +6,7 @@ from pathlib import Path
 import locales as lang
 from styles.theme import apply_theme, BG
 from styles.rounded_notebook import RoundedNotebook
-from tabs.main_tab import MainTab
+from tabs.new_credential_dialog import NewCredentialDialog
 from tabs.saved_tab import SavedTab
 from tabs.settings_tab import SettingsTab
 from tabs.master_password_dialog import prompt_master_password
@@ -53,8 +53,12 @@ def main():
     tab_control = RoundedNotebook(window)
 
     saved_tab = SavedTab(tab_control)
-    MainTab(tab_control, saved_tab)
     SettingsTab(tab_control)
+    new_button = tab_control.add_action(
+        lang.t("btn_new"),
+        lambda: NewCredentialDialog(window, saved_tab.update_table),
+    )
+    lang.register_callback(lambda: new_button.configure(text=lang.t("btn_new")))
 
     tab_control.pack(expand=1, fill="both", padx=0, pady=(8, 0))
 

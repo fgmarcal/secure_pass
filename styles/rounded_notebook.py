@@ -1,11 +1,15 @@
 import tkinter as tk
+from collections.abc import Callable
 from tkinter.font import Font as TkFont
+from styles.button_style import ButtonStyle
 from styles.theme import BG, SURFACE, SURFACE2, TEXT, TEXT_MUTED, FONT
 
 _ACTIVE   = dict(font_size=11, bold=True,  padx=20, pady=10, bg=SURFACE2, fg=TEXT)
 _INACTIVE = dict(font_size=10, bold=False, padx=16, pady=7,  bg=SURFACE,  fg=TEXT_MUTED)
 
 TAB_BAR_HEIGHT = 52
+_ACTION_BLUE = "#2563eb"
+_ACTION_BLUE_HOVER = "#1d4ed8"
 
 
 class _TabPill(tk.Canvas):
@@ -91,6 +95,21 @@ class RoundedNotebook(tk.Frame):
             self._select(frame)
         else:
             frame.place_forget()
+
+    def add_action(self, text: str, command: Callable[[], None]) -> ButtonStyle:
+        button = ButtonStyle(
+            self._tab_bar,
+            text=text,
+            command=command,
+            bg_color=_ACTION_BLUE,
+            bg_hover=_ACTION_BLUE_HOVER,
+            takefocus=True,
+        )
+        button.configure(highlightthickness=1, highlightbackground=BG, highlightcolor=TEXT)
+        button.bind("<space>", lambda _event: command())
+        button.bind("<Return>", lambda _event: command())
+        button.pack(side="right", padx=(6, 0), pady=4)
+        return button
 
     def tab(self, frame: tk.Widget, text: str = "", **_) -> None:
         for t in self._tabs:

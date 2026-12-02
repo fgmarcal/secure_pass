@@ -70,7 +70,15 @@ def test_main_builds_expected_layout(monkeypatch) -> None:
         def __init__(self, parent) -> None:
             self.parent = parent
             self.pack_calls = []
+            self.action_button = Mock()
+            self.action_text = None
+            self.action_command = None
             FakeRoundedNotebook.last_instance = self
+
+        def add_action(self, text, command):
+            self.action_text = text
+            self.action_command = command
+            return self.action_button
 
         def pack(self, **kwargs) -> None:
             self.pack_calls.append(kwargs)
@@ -80,13 +88,8 @@ def test_main_builds_expected_layout(monkeypatch) -> None:
 
         def __init__(self, tab_control) -> None:
             self.tab_control = tab_control
+            self.update_table = Mock()
             FakeSavedTab.last_instance = self
-
-    class FakeMainTab:
-        last_call = None
-
-        def __init__(self, tab_control, saved_tab) -> None:
-            FakeMainTab.last_call = (tab_control, saved_tab)
 
     class FakeSettingsTab:
         last_arg = None
@@ -95,8 +98,10 @@ def test_main_builds_expected_layout(monkeypatch) -> None:
             FakeSettingsTab.last_arg = tab_control
 
     fake_window = FakeWindow()
+    new_credential_dialog = Mock()
     translations = {
         "app_title": "Password Manager",
+        "btn_new": "+ new",
         "app_warning_master_required_title": "Warning",
         "app_warning_master_required_msg": "Master password required.",
     }
@@ -106,11 +111,12 @@ def test_main_builds_expected_layout(monkeypatch) -> None:
     monkeypatch.setattr(app_module, "PhotoImage", FakePhotoImage)
     monkeypatch.setattr(app_module, "RoundedNotebook", FakeRoundedNotebook)
     monkeypatch.setattr(app_module, "SavedTab", FakeSavedTab)
-    monkeypatch.setattr(app_module, "MainTab", FakeMainTab)
+    monkeypatch.setattr(app_module, "NewCredentialDialog", new_credential_dialog)
     monkeypatch.setattr(app_module, "SettingsTab", FakeSettingsTab)
     monkeypatch.setattr(app_module, "init_db", lambda: None)
     monkeypatch.setattr(app_module.lang, "init", lambda: None)
     monkeypatch.setattr(app_module.lang, "t", lambda key: translations[key])
+    monkeypatch.setattr(app_module.lang, "_save_lang", lambda _language: None)
     monkeypatch.setattr(app_module, "apply_theme", lambda _window: None)
     monkeypatch.setattr(app_module, "prompt_master_password", lambda _window: True)
     monkeypatch.setattr(app_module.messagebox, "showwarning", lambda *args, **kwargs: None)
@@ -150,8 +156,16 @@ def test_main_builds_expected_layout(monkeypatch) -> None:
     saved_tab = FakeSavedTab.last_instance
     assert saved_tab is not None
     assert saved_tab.tab_control is notebook
-    assert FakeMainTab.last_call == (notebook, saved_tab)
     assert FakeSettingsTab.last_arg is notebook
+    assert notebook.action_text == "+ new"
+    new_credential_dialog.assert_not_called()
+
+    notebook.action_command()
+    new_credential_dialog.assert_called_once_with(fake_window, saved_tab.update_table)
+
+    translations["btn_new"] = "+ nuevo"
+    app_module.lang.set_language("es")
+    notebook.action_button.configure.assert_called_once_with(text="+ nuevo")
 
 
 def test_main_shows_vault_error_before_requesting_master_password(monkeypatch, isolated_storage) -> None:
