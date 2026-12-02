@@ -13,7 +13,7 @@ A desktop password manager built with Python and Tkinter. Passwords are encrypte
 - Multi-language UI: **English**, **Português (Brasil)**, **Español**
 - Language preference persisted in the local database
 
-## Requirements
+## Requirements for Running from Source
 
 - Python 3.11.7 or newer
 - `tkinter` (usually bundled with Python; see note below)
@@ -32,6 +32,13 @@ A desktop password manager built with Python and Tkinter. Passwords are encrypte
 > ```
 
 ## Installation
+
+### Windows
+
+1. Download [SecurePass-windows-portable.zip](https://github.com/fgmarcal/secure_pass/releases/latest/download/SecurePass-windows-portable.zip) for Windows x64.
+2. Extract the entire ZIP to a folder you can write to, then open `SecurePass/SecurePass.exe`.
+
+The portable app includes Python and its dependencies. It creates its vault files in `SecurePass/database/` on first launch. To update while keeping your vault, copy the entire `database/` folder from your previous installation into the new `SecurePass/` folder before opening it.
 
 ### Linux
 
@@ -77,16 +84,21 @@ venv/bin/pip install -r requirements.txt
 venv/bin/python app.py
 ```
 
-### Windows / macOS
+For a manual source run on Windows, use PowerShell:
 
-```bash
-venv\Scripts\python app.py        # Windows
-venv/bin/python app.py            # macOS
+```powershell
+git clone https://github.com/fgmarcal/secure_pass.git
+cd secure_pass
+py -3 -m venv venv
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe app.py
 ```
 
-## Building a Windows Portable Executable
+## Building a Windows Portable Executable Locally
 
-The Windows build runs inside Docker with Wine, so it can be produced from Linux without installing Python on Windows.
+GitHub Actions builds the Windows x64 ZIP after pushes to `main` and publishes successful builds from the tip of `main` to [GitHub Releases](https://github.com/fgmarcal/secure_pass/releases).
+
+To build the ZIP locally on Linux, use Docker with Wine:
 
 ```bash
 chmod +x build_windows.sh
