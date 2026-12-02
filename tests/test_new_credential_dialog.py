@@ -14,8 +14,8 @@ from tabs.saved_tab import SavedTab
 from tabs.settings_tab import SettingsTab
 
 
-@pytest.fixture
-def window(isolated_storage):
+@pytest.fixture(scope="module")
+def tk_root():
     try:
         root = tk.Tk()
     except tk.TclError as error:
@@ -25,11 +25,21 @@ def window(isolated_storage):
     try:
         root.geometry("520x600+40+40")
         apply_theme(root)
-        crypto.init_crypto("test-master-password")
         root.update()
         yield root
     finally:
         root.destroy()
+
+
+@pytest.fixture
+def window(tk_root, isolated_storage):
+    crypto.init_crypto("test-master-password")
+    try:
+        yield tk_root
+    finally:
+        for widget in tk_root.winfo_children():
+            widget.destroy()
+        tk_root.update_idletasks()
 
 
 def click_action(dialog, key):
