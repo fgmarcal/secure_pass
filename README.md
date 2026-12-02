@@ -9,6 +9,7 @@ A desktop password manager built with Python and Tkinter. Passwords are encrypte
 - AES encryption via [cryptography](https://cryptography.io) (Fernet + PBKDF2-HMAC-SHA256)
 - Master password required on every launch
 - Auto-generate strong passwords
+- Organize credentials in collapsible groups
 - Copy passwords to clipboard with a double-click
 - Multi-language UI: **English**, **Português (Brasil)**, **Español**
 - Language preference persisted in the local database
@@ -38,7 +39,7 @@ A desktop password manager built with Python and Tkinter. Passwords are encrypte
 1. Download [SecurePass-windows-portable.zip](https://github.com/fgmarcal/secure_pass/releases/latest/download/SecurePass-windows-portable.zip) for Windows x64.
 2. Extract the entire ZIP to a folder you can write to, then open `SecurePass/SecurePass.exe`.
 
-The portable app includes Python and its dependencies. It creates its vault files in `SecurePass/database/` on first launch. To update while keeping your vault, copy the entire `database/` folder from your previous installation into the new `SecurePass/` folder before opening it.
+The portable app includes Python and its dependencies. It creates its vault files in `SecurePass/database/` on first launch. If you extract an update to a different folder, close the previous app and copy its entire `database/` folder into the new `SecurePass/` folder before opening the new `SecurePass.exe`.
 
 ### Linux
 
@@ -54,6 +55,8 @@ The installer will:
 - create the Python virtual environment and install dependencies;
 - add the `secure-pass` alias (pointing to the installed `run.sh`) to your shell profile (`.bashrc`, `.zshrc`, or `.profile`);
 - start the app automatically at the end of the installation.
+
+To update on Linux, close Secure Pass and run the installer again using the same installation directory. Secure Pass keeps the vault in that directory and upgrades its schema on the first launch after the update. Existing credentials appear under **Ungrouped**.
 
 After installation, open a new terminal or reload your shell profile:
 
@@ -121,7 +124,7 @@ When you open the app for the first time, you will be asked to create a master p
 1. Enter a strong master password and keep it safe.
 2. Confirm it in the second field and click `OK`.
 3. Start adding your credentials in the `Main` tab.
-4. Open the `Saved` tab to view entries and copy passwords.
+4. Open **Saved Passwords** to view entries and copy passwords. Use **Manage groups** to create, rename, or delete groups. Use **Move to group** to organize an existing credential, or select a group when adding a new one. Deleting a group moves its credentials to **Ungrouped**.
 
 Important:
 - Your master password is not stored, so it cannot be recovered by the app.
